@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Happy Birthday Saniya 💖</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #ff66c4;
+        --secondary: #9b5de5;
+        --glass: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.15);
+        --text-glow: 0 0 15px rgba(255, 102, 196, 0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        background: radial-gradient(circle at center, #1a0815 0%, #000000 100%);
+        color: white;
+        font-family: 'Outfit', sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* --- LOADER --- */
+    #loader {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: #000;
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        transition: opacity 1s ease;
+    }
+    .heart-loader {
+        font-size: 3rem;
+        animation: heartbeat 1.5s infinite;
+    }
+    .loading-text {
+        margin-top: 15px;
+        font-size: 0.9rem;
+        color: #ff66c4;
+        letter-spacing: 2px;
+    }
+
+    /* --- BACKGROUNDS --- */
+    #starfield {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        z-index: -2; /* Behind hearts */
+        pointer-events: none;
+    }
+    
+    #heart-bg {
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        z-index: -1; /* Behind content, in front of stars */
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    /* Floating Background Hearts */
+    .bg-heart {
+        position: absolute;
+        color: #ff66c4;
+        opacity: 0.2; /* Subtle visibility */
+        filter: blur(2px); /* Bokeh effect */
+        animation: floatAndBeat linear infinite;
+    }
+
+    /* --- LANDING --- */
+    #landing {
+        height: 100vh;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: absolute;
+        top: 0;
+        transition: opacity 1s ease, transform 1s ease;
+        z-index: 10;
+    }
+
+    .title-intro {
+        font-family: 'Great Vibes', cursive;
+        font-size: 3rem;
+        color: #ffb6ea;
+        margin-bottom: 40px;
+        text-shadow: var(--text-glow);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .envelope-container {
+        position: relative;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+    .envelope-container:hover { transform: scale(1.05); }
+
+    .envelope {
+        width: 300px;
+        height: 200px;
+        background: linear-gradient(135deg, #ff66c4, #d63384);
+        border-radius: 12px;
+        position: relative;
+        box-shadow: 0 15px 40px rgba(255, 102, 196, 0.4);
+    }
+
+    .flap {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: inherit;
+        clip-path: polygon(0 0, 100% 0, 50% 55%);
+        transform-origin: top;
+        transition: transform 0.6s ease-in-out;
+        z-index: 5;
+        filter: brightness(1.1);
+        border-top: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .envelope.open .flap { transform: rotateX(180deg); }
+    
+    .heart-seal {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -55%);
+        font-size: 3.5rem;
+        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+        z-index: 6;
+        transition: opacity 0.3s;
+    }
+
+    .click-hint {
+        margin-top: 40px;
+        color: rgba(255,255,255,0.5);
+        font-size: 0.8rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        animation: pulse 2s infinite;
+    }
+
+    /* --- CONTENT --- */
+    #main-content {
+        display: none;
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 80px 20px 50px;
+        opacity: 0;
+        transition: opacity 1.5s ease;
+    }
+
+    .glass-card {
+        background: var(--glass);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 30px;
+        margin-bottom: 35px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        transform: translateY(30px);
+        opacity: 0;
+        transition: all 0.8s ease;
+    }
+    .glass-card.visible { transform: translateY(0); opacity: 1; }
+
+    h1.birthday-header {
+        font-family: 'Great Vibes', cursive;
+        font-size: 3.5rem;
+        text-align: center;
+        background: linear-gradient(to right, #ff99dd, #fff, #ff99dd);
+        -webkit-background-clip: text;
+        color: transparent;
+        margin-bottom: 25px;
+        line-height: 1.1;
+        filter: drop-shadow(0 0 10px rgba(255,100,200,0.3));
+    }
+
+    .message-body {
+        font-size: 1.15rem;
+        line-height: 1.8;
+        color: #f0f0f0;
+        min-height: 100px;
+    }
+    
+    .signature {
+        font-family: 'Great Vibes', cursive;
+        font-size: 2rem;
+        text-align: right;
+        margin-top: 30px;
+        color: #ff66c4;
+        opacity: 0; 
+        transition: opacity 2s ease;
+    }
+
+    .media-container {
+        position: relative;
+        overflow: hidden;
+        border-radius: 16px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+    }
+    .media-container img, .media-container video {
+        width: 100%;
+        display: block;
+        transform: scale(1);
+        transition: transform 0.5s ease;
+    }
+    .media-container:active img { transform: scale(1.02); }
+
+    .caption {
+        text-align: center;
+        font-size: 0.9rem;
+        color: rgba(255,255,255,0.6);
+        margin-top: 15px;
+        font-style: italic;
+    }
+
+    /* --- INTERACTIVE HEARTS --- */
+    .click-heart {
+        position: fixed;
+        pointer-events: none;
+        animation: floatUp 1.5s ease-out forwards;
+        font-size: 1.5rem;
+        z-index: 100;
+    }
+
+    /* --- MUTE BUTTON --- */
+    .mute-btn {
+        position: fixed;
+        bottom: 20px; right: 20px;
+        width: 40px; height: 40px;
+        background: rgba(255,255,255,0.1);
+        backdrop-filter: blur(5px);
+        border-radius: 50%;
+        display: flex; justify-content: center; align-items: center;
+        cursor: pointer;
+        z-index: 100;
+        border: 1px solid rgba(255,255,255,0.2);
+        display: none;
+    }
+
+    /* Animations */
+    @keyframes heartbeat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.2);} }
+    @keyframes pulse { 0%{opacity:0.4;} 50%{opacity:1;} 100%{opacity:0.4;} }
+    @keyframes float { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-15px);} }
+    @keyframes floatUp { 
+        0% { transform: translateY(0) scale(1); opacity: 1; }
+        100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+    }
+    
+    /* New Animation for Background Hearts */
+    @keyframes floatAndBeat {
+        0% { transform: translateY(110vh) scale(1); opacity: 0; }
+        10% { opacity: 0.2; }
+        50% { transform: scale(1.3); } /* Beat */
+        100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="heart-loader">💖</div>
+    <div class="loading-text">Loading Surprise...</div>
+</div>
+
+<audio id="birthday-music" loop>
+    <source src="aud1.mp3" type="audio/mpeg">
+</audio>
+
+<div class="mute-btn" id="mute-btn">🔇</div>
+
+<canvas id="confetti-canvas" style="position:fixed; top:0; left:0; pointer-events:none; z-index:99;"></canvas>
+<div id="starfield"></div>
+<div id="heart-bg"></div>
+
+<div id="landing">
+    <div class="title-intro">For Saniya 💌</div>
+    <div class="envelope-container" id="envelope-btn">
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            <div class="heart-seal">💖</div>
+        </div>
+    </div>
+    <div class="click-hint">Tap to Open</div>
+</div>
+
+<div id="main-content">
+    
+    <div class="glass-card">
+        <h1 class="birthday-header">Happy Birthday<br>Saniya ✨</h1>
+        <div class="message-body" id="typing-text"></div>
+        <div class="signature" id="signature">– With warm wishes, Shivam 💫</div>
+    </div>
+
+    <div class="glass-card">
+        <div class="media-container">
+            <video src="VID-20241216-WA0003.mp4" controls playsinline></video>
+        </div>
+        <div class="caption">A little memory... 🎥</div>
+    </div>
+
+    <div class="glass-card">
+        <div class="media-container">
+            <img src="photo1.jpg" alt="Saniya">
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="media-container">
+            <img src="photo2.jpg" alt="Saniya">
+        </div>
+        <div class="caption">Keep shining ✨</div>
+    </div>
+</div>
+
+<script>
+// --- CONFIGURATION ---
+const messageContent = `Heeyy Saniya 💖\n\nIt’s been a while since we last talked, and I don’t even know where to start… but I couldn’t let your day pass without doing something special.\n\nYou’ve always had a calm, beautiful energy that lights up small moments. I hope today brings you the same warmth and a little sparkle.\n\nHappiest Birthday to you!`;
+
+// --- PRELOADER ---
+window.addEventListener('load', () => {
+    const loader = document.getElementById('loader');
+    setTimeout(() => {
+        loader.style.opacity = '0';
+        setTimeout(() => { loader.style.display = 'none'; }, 1000);
+    }, 1500); 
+});
+
+// --- VARIABLES ---
+const envelopeBtn = document.getElementById('envelope-btn');
+const envelope = document.getElementById('envelope');
+const music = document.getElementById('birthday-music');
+const muteBtn = document.getElementById('mute-btn');
+const landing = document.getElementById('landing');
+const mainContent = document.getElementById('main-content');
+const typingElement = document.getElementById('typing-text');
+const signature = document.getElementById('signature');
+
+// --- BACKGROUND GENERATORS ---
+function createStars() {
+    const stars = document.getElementById('starfield');
+    for(let i=0; i<100; i++){
+        const s = document.createElement('div');
+        s.style.position = 'absolute';
+        s.style.width = Math.random()*2+'px';
+        s.style.height = s.style.width;
+        s.style.background = 'white';
+        s.style.borderRadius = '50%';
+        s.style.opacity = Math.random();
+        s.style.left = Math.random()*100+'%';
+        s.style.top = Math.random()*100+'%';
+        s.style.animation = `pulse ${Math.random()*3+1}s infinite`;
+        stars.appendChild(s);
+    }
+}
+
+function createBackgroundHearts() {
+    const container = document.getElementById('heart-bg');
+    const heartCount = 15; // Number of hearts to keep it clean
+
+    for (let i = 0; i < heartCount; i++) {
+        const heart = document.createElement('div');
+        heart.classList.add('bg-heart');
+        heart.innerHTML = '💗'; // Using the pink growing heart emoji
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.fontSize = Math.random() * 2 + 1 + 'rem'; // Random size
+        heart.style.animationDuration = Math.random() * 10 + 10 + 's'; // Slow float (10-20s)
+        heart.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(heart);
+    }
+}
+
+createStars();
+createBackgroundHearts();
+
+// --- TYPEWRITER EFFECT ---
+function typeWriter(text, i) {
+    if (i < text.length) {
+        if(text.charAt(i) === '\n') {
+            typingElement.innerHTML += '<br>';
+        } else {
+            typingElement.innerHTML += text.charAt(i);
+        }
+        i++;
+        setTimeout(() => typeWriter(text, i), 50);
+    } else {
+        signature.style.opacity = '1';
+    }
+}
+
+// --- INTERACTION ---
+envelopeBtn.addEventListener('click', () => {
+    envelope.classList.add('open');
+    document.querySelector('.heart-seal').style.opacity = '0';
+    
+    music.currentTime = 70;
+    music.play().then(() => {
+        muteBtn.textContent = '🔊';
+        muteBtn.style.display = 'flex';
+    }).catch(() => {
+        muteBtn.style.display = 'flex';
+        muteBtn.textContent = '🔇';
+    });
+
+    explodeConfetti();
+
+    setTimeout(() => {
+        landing.style.opacity = '0';
+        landing.style.transform = 'translateY(-50px)';
+        setTimeout(() => {
+            landing.style.display = 'none';
+            mainContent.style.display = 'block';
+            setTimeout(() => {
+                mainContent.style.opacity = '1';
+                document.querySelectorAll('.glass-card').forEach(el => observer.observe(el));
+                typeWriter(messageContent, 0);
+            }, 100);
+        }, 1000);
+    }, 800);
+});
+
+// --- MUTE BTN ---
+muteBtn.addEventListener('click', () => {
+    if (music.paused) {
+        music.play();
+        muteBtn.textContent = '🔊';
+    } else {
+        music.pause();
+        muteBtn.textContent = '🔇';
+    }
+});
+
+// --- CLICK HEARTS ---
+document.addEventListener('click', (e) => {
+    if(e.target.closest('.envelope-container') || e.target.closest('.mute-btn') || e.target.tagName === 'VIDEO') return;
+    const heart = document.createElement('div');
+    heart.innerHTML = '💖';
+    heart.className = 'click-heart';
+    heart.style.left = e.clientX + 'px';
+    heart.style.top = e.clientY + 'px';
+    heart.style.transform = `rotate(${Math.random() * 40 - 20}deg)`;
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 1500);
+});
+
+// --- SCROLL OBSERVER ---
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+}, { threshold: 0.1 });
+
+// --- CONFETTI ---
+const canvas = document.getElementById("confetti-canvas");
+const ctx = canvas.getContext("2d");
+let particles = [];
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+function explodeConfetti() {
+    for (let i = 0; i < 150; i++) {
+        particles.push({
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+            size: Math.random() * 5 + 2,
+            speedX: Math.random() * 6 - 3,
+            speedY: Math.random() * -6 - 2,
+            color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+            life: 1
+        });
+    }
+    animateConfetti();
+}
+
+function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach((p, index) => {
+        p.x += p.speedX; p.y += p.speedY; p.speedY += 0.1; p.life -= 0.01;
+        ctx.fillStyle = p.color; ctx.globalAlpha = p.life;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+        if (p.life <= 0) particles.splice(index, 1);
+    });
+    if (particles.length > 0) requestAnimationFrame(animateConfetti);
+}
+</script>
+</body>
+</html>
